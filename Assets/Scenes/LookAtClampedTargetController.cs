@@ -1,38 +1,35 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 
 [DisallowMultipleComponent]
 public class LookAtClampedTargetController : MonoBehaviour
 {
     [Header("Реальная цель")]
-    public Transform target;
+    [SerializeField] private Transform target;
 
-    [Header("Констрейнты (порядок не важен)")]
-    public List<MultiAimConstraint> constraints = new List<MultiAimConstraint>();
-
-    [Header("Автоназначение источника")]
-    public bool autoAssignSources = true;
-    public Transform manualSurrogateTarget;
+    [Header("Суррогатная цель")]
+    [Tooltip("Этот трансформ должен быть назначен в Source Objects каждого MultiAimConstraint " +
+             "(вес 1). Скрипт двигает его каждый кадр — констрейнты смотрят сюда.")]
+    [SerializeField] private Transform surrogateTarget;
 
     [Header("Референс для расчёта углов")]
-    public Transform reference;
+    [Tooltip("Если null — используется сам контроллер. Ориентация задаёт «прямо перед», " +
+             "позиция — точку отсчёта углов.")]
+    [SerializeField] private Transform reference;
 
     [Header("Анатомические лимиты (half-angle, градусы)")]
-    public float maxYawLeft = 80f;
-    public float maxYawRight = 80f;
-    public float maxPitchUp = 50f;
-    public float maxPitchDown = 50f;
+    [SerializeField] private float maxYawLeft = 80f;
+    [SerializeField] private float maxYawRight = 80f;
+    [SerializeField] private float maxPitchUp = 50f;
+    [SerializeField] private float maxPitchDown = 50f;
 
     [Header("Плавность")]
-    public float surrogateSharpness = 8f;
-    public float surrogateDistance = 10f;
+    [SerializeField] private float surrogateSharpness = 8f;
+    [SerializeField] private float surrogateDistance = 10f;
 
     [Header("Гистерезис")]
-    [Range(0f, 1f)] public float yawSideHysteresis = 0.08f;
-    [Range(0f, 1f)] public float zSideHysteresis = 0.05f;
+    [Range(0f, 1f)] [SerializeField] private float yawSideHysteresis = 0.08f;
+    [Range(0f, 1f)] [SerializeField] private float zSideHysteresis = 0.05f;
 
-    private Transform surrogateTarget;
     private int yawSide = 1;
     private bool isBehindState;
     private float currentYaw;
@@ -43,44 +40,6 @@ public class LookAtClampedTargetController : MonoBehaviour
     private void Awake()
     {
         if (reference == null) reference = transform;
-
-        if (autoAssignSources)
-        {
-            var go = new GameObject("__ClampedLookTarget");
-            go.hideFlags = HideFlags.DontSave;
-            surrogateTarget = go.transform;
-        }
-        else
-        {
-            surrogateTarget = manualSurrogateTarget;
-        }
-    }
-
-    private void Start()
-    {
-        if (autoAssignSources && surrogateTarget != null)
-            AssignSurrogateAsSource();
-    }
-
-    private void AssignSurrogateAsSource()
-    {
-        bool changed = false;
-        foreach (var c in constraints)
-        {
-            if (c == null) continue;
-            var sources = c.data.sourceObjects;
-            sources.Clear();
-            sources.Add(new WeightedTransform(surrogateTarget, 1f));
-            c.data.sourceObjects = sources;
-            changed = true;
-        }
-
-        if (changed)
-        {
-            var rigBuilder = GetComponent<RigBuilder>();
-            if (rigBuilder == null) rigBuilder = GetComponentInParent<RigBuilder>();
-            if (rigBuilder != null) rigBuilder.Build();
-        }
     }
 
     private void Update()
@@ -95,17 +54,17 @@ public class LookAtClampedTargetController : MonoBehaviour
         float planar = new Vector2(localDir.x, localDir.z).magnitude;
         float rawPitch = Mathf.Atan2(localDir.y, Mathf.Max(planar, 1e-4f)) * Mathf.Rad2Deg;
 
-        // Z-гистерезис: фронт/тыл не дёргается на границе z≈0
+        // Z-гистерезис
         float zBuffer = zSideHysteresis * Mathf.Max(planar, 1e-4f);
         if (localDir.z < -zBuffer) isBehindState = true;
         else if (localDir.z > zBuffer) isBehindState = false;
 
-        // X-гистерезис: сторона не переключается от шума
+        // X-гистерезис
         float switchThreshold = yawSideHysteresis * Mathf.Max(planar, 1e-4f);
         if (localDir.x > switchThreshold) yawSide = 1;
         else if (localDir.x < -switchThreshold) yawSide = -1;
 
-        // Целевой yaw (после клиппинга)
+        // Целевой yaw
         float targetYaw;
         if (!isBehindState)
         {
@@ -119,7 +78,6 @@ public class LookAtClampedTargetController : MonoBehaviour
 
         float targetPitch = Mathf.Clamp(rawPitch, -maxPitchDown, maxPitchUp);
 
-        // ─── Инициализация на первом кадре ───
         if (!initialized)
         {
             currentYaw = targetYaw;
@@ -128,8 +86,7 @@ public class LookAtClampedTargetController : MonoBehaviour
             initialized = true;
         }
 
-        // ─── State machine: пересечение через (yaw=0, pitch=0) ───
-        // Включается ТОЛЬКО когда цель сзади (isBehindState) и стороны разные.
+        // State machine: пересечение через (0,0) — только когда цель сзади
         if (!isCrossingYaw)
         {
             if (isBehindState
@@ -141,7 +98,6 @@ public class LookAtClampedTargetController : MonoBehaviour
             }
         }
 
-        // Завершение: доехали до цели, или цель вернулась на ту же сторону
         if (isCrossingYaw)
         {
             bool reachedTarget = Mathf.Abs(currentYaw - targetYaw) < 2f;
@@ -152,16 +108,12 @@ public class LookAtClampedTargetController : MonoBehaviour
                 isCrossingYaw = false;
         }
 
-        // ★ Только при пересечении цель по pitch принудительно 0 —
-        //   голова проходит через (0,0), а не через верх/низ.
         float effectivePitchTarget = isCrossingYaw ? 0f : targetPitch;
 
-        // Плавное сглаживание независимых скаляров yaw и pitch
         float k = 1f - Mathf.Exp(-surrogateSharpness * Time.deltaTime);
         currentYaw   = Mathf.Lerp(currentYaw, targetYaw, k);
         currentPitch = Mathf.Lerp(currentPitch, effectivePitchTarget, k);
 
-        // Сборка направления из сферических координат
         float yawRad   = currentYaw   * Mathf.Deg2Rad;
         float pitchRad = currentPitch * Mathf.Deg2Rad;
         Vector3 dir;
@@ -185,11 +137,5 @@ public class LookAtClampedTargetController : MonoBehaviour
         if (maxPitchDown > 89f) maxPitchDown = 89f;
         if (surrogateSharpness < 0f) surrogateSharpness = 0f;
         if (surrogateDistance < 0.1f) surrogateDistance = 0.1f;
-    }
-
-    private void OnDestroy()
-    {
-        if (surrogateTarget != null && autoAssignSources)
-            Destroy(surrogateTarget.gameObject);
     }
 }
