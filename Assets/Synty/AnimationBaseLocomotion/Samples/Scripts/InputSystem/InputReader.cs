@@ -20,6 +20,7 @@ namespace Synty.AnimationBaseLocomotion.Samples.InputSystem
         public float _movementInputDuration;
         public bool _movementInputDetected;
         public bool _sprintInputDetected;
+        public bool _aimInputDetected;
         
         private Controls _controls;
 
@@ -143,6 +144,7 @@ namespace Synty.AnimationBaseLocomotion.Samples.InputSystem
         /// <param name="context">The context of the callback.</param>
         public void OnAim(InputAction.CallbackContext context)
         {
+            _aimInputDetected = context.started || context.performed;
             if (context.started)
             {
                 onAimActivated?.Invoke();
