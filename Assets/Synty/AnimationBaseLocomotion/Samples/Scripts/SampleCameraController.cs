@@ -37,9 +37,15 @@ namespace Synty.AnimationBaseLocomotion.Samples
         [SerializeField]
         private float _cameraDistance = 5f;
         [SerializeField]
+        private float _cameraAimDistance = 5f;
+        [SerializeField]
         private float _cameraHeightOffset;
         [SerializeField]
         private float _cameraHorizontalOffset;
+        [SerializeField]
+        private float _cameraAimHeightOffset;
+        [SerializeField]
+        private float _cameraAimHorizontalOffset;
         [SerializeField]
         private float _cameraTiltOffset;
         [SerializeField]
@@ -49,6 +55,19 @@ namespace Synty.AnimationBaseLocomotion.Samples
         [SerializeField]
         private float _rotationalCameraLag = 1f;
         private float _cameraInversion;
+
+        [SerializeField] private bool _test;
+        [SerializeField] private bool _isTestAiming;
+
+        // --- НОВОЕ: скорость плавного перехода при смене режима прицеливания ---
+        [Tooltip("Скорость сглаживания перехода между обычным режимом и прицеливанием")]
+        [SerializeField]
+        private float _aimTransitionSpeed = 10f;
+
+        // --- НОВОЕ: текущие (сглаженные) значения ---
+        private float _currentHorizontalOffset;
+        private float _currentHeightOffset;
+        private float _currentDistance;
 
         private InputReader _inputReader;
         private float _lastAngleX;
@@ -87,18 +106,28 @@ namespace Synty.AnimationBaseLocomotion.Samples
 
             _lastPosition = transform.position;
 
-            _syntyCamera.localPosition = new Vector3(_cameraHorizontalOffset, _cameraHeightOffset, _cameraDistance * -1);
+            // --- НОВОЕ: инициализируем текущие значения начальными ---
+            _currentHorizontalOffset = _cameraHorizontalOffset;
+            _currentHeightOffset = _cameraHeightOffset;
+            _currentDistance = _cameraDistance;
+
+            _syntyCamera.localPosition = new Vector3(_currentHorizontalOffset, _currentHeightOffset, _currentDistance * -1);
             _syntyCamera.localEulerAngles = new Vector3(_cameraTiltOffset, 0f, 0f);
         }
 
         /// <inheritdoc cref="Update" />
         private void Update()
         {
+            if (_hideCursor)
+            {
+                Cursor.visible = false;
+                Cursor.lockState = CursorLockMode.Locked;
+            }
+            
             float positionalFollowSpeed = 1 / (_positionalCameraLag / _LAG_DELTA_TIME_ADJUSTMENT);
             float rotationalFollowSpeed = 1 / (_rotationalCameraLag / _LAG_DELTA_TIME_ADJUSTMENT);
 
             _rotationX = _inputReader._mouseDelta.y * _cameraInversion * _mouseSensitivity;
-
             _rotationY = _inputReader._mouseDelta.x * _mouseSensitivity;
 
             _newAngleX += _rotationX;
@@ -124,7 +153,30 @@ namespace Synty.AnimationBaseLocomotion.Samples
             transform.position = _newPosition;
             transform.eulerAngles = new Vector3(_newAngleX, _newAngleY, 0);
 
-            _syntyCamera.localPosition = new Vector3(_cameraHorizontalOffset, _cameraHeightOffset, _cameraDistance * -1);
+            // --- Целевые значения для текущего режима ---
+            var horizontalOffset =
+                _inputReader._aimInputDetected ? _cameraAimHorizontalOffset : _cameraHorizontalOffset;
+
+            var heightOffset =
+                _inputReader._aimInputDetected ? _cameraAimHeightOffset : _cameraHeightOffset;
+
+            var distance = _inputReader._aimInputDetected ? _cameraAimDistance : _cameraDistance;
+
+            if (_test)
+            {
+                horizontalOffset = _cameraAimHorizontalOffset;
+                heightOffset = _cameraAimHeightOffset;
+                distance = _cameraAimDistance;
+            }
+
+            // --- НОВОЕ: плавное сглаживание перехода (не зависит от FPS) ---
+            float transitionT = 1f - Mathf.Exp(-_aimTransitionSpeed * Time.deltaTime);
+
+            _currentHorizontalOffset = Mathf.Lerp(_currentHorizontalOffset, horizontalOffset, transitionT);
+            _currentHeightOffset     = Mathf.Lerp(_currentHeightOffset,     heightOffset,     transitionT);
+            _currentDistance         = Mathf.Lerp(_currentDistance,         distance,         transitionT);
+
+            _syntyCamera.localPosition = new Vector3(_currentHorizontalOffset, _currentHeightOffset, _currentDistance * -1);
             _syntyCamera.localEulerAngles = new Vector3(_cameraTiltOffset, 0f, 0f);
 
             _lastPosition = _newPosition;
@@ -182,7 +234,6 @@ namespace Synty.AnimationBaseLocomotion.Samples
         {
             return GetCameraForwardZeroedY().normalized;
         }
-
 
         /// <summary>
         /// Gets the right vector of the camera with the Y value zeroed.
