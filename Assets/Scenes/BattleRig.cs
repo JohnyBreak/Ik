@@ -1,0 +1,113 @@
+using System.Collections.Generic;
+using Synty.AnimationBaseLocomotion.Samples.InputSystem;
+using UnityEngine;
+using UnityEngine.Animations.Rigging;
+
+public class BattleRig : MonoBehaviour
+{
+    /*
+     мне нужна анимация айдла с оружием
+     анимация прицеливания с оружием
+     может быть альтернативная анимация для того и другого
+     например держать пистолет одной рукой или двумя
+     нужна анимация когда прицеливание заблокировано(персонаж уперся в стену)
+     при разных условиях разные анимации
+
+     некоторое оружие можно брать в 2 экземплярах, писолеты или узи в обеих руках
+
+     двуручное оружие может покоиться в левой руке, пока в правой одноручное оружие
+
+     для каждого типа оружия может быть своя анимация с разным количеством ригов, констреинтов и вспомогательных объектов
+     некоторые анимации могут быть статическими, например айдл анимация просто включается и выключается
+     а могут быть и динамические, которые меняются под влиянием показателей, например прицеливание меняется при градусе угла наклона
+     думаю, в таком случае нужно 3 разных настройки под области наклона, например смотрим вперед, вниз и вверх, от этого меняется положение рук
+
+     как это организовать ?
+     создавать отдельные риги под каждую ситуацию или указать констреинты на ключевые кости,
+     создать вспомогательные объекты и сделать какие-нибудь конфиги-профили с настройками положений объектов и прочего ?
+     нужны еще двигающиеся анимации, например перезарядка, вытаскивание/убираение оружия в кобуру,
+     в общем контекстные анимации, которые можно анимировать кодом,
+     например через перемещение позиции констрейнта по заготовленным точкам внутри персонажа
+     */
+    
+    // тут мы будем смотреть мы айдл или целимся это стейт(потом можно сделать отдельные анимации еще и для передвижения с оружием, но пока пофик)
+    // и оружие
+    // из стейта и оружия будем выбирать нужный профиль и включать его, наверное сделать словарь или дерево, хз
+    // как-нибудь закодировать через инты
+    // типа флаговая система: айдл это 100, аим это 200, безоружный 0, пистолет 1, пулемет 2 и тд
+    // если мы без оружия, то и весь боевой риг выключен(сейчас он называется RightHandRig)
+    // надо будет подумать над анимациями передвижения с двуручным оружием(именно нижней части и торса)
+    // 
+    [SerializeField] private RigOrchestrator _orchestrator;
+    [SerializeField] private InputReader _reader;
+    [SerializeField] private Rig _battleRig;
+    [SerializeField] private uint _testWeaponCode;
+    
+    private uint _battleCode;// 100 idle, 200 aim
+    private uint _weaponCode;// 0 unarmed, 1 pistol etc.
+
+    private static Dictionary<uint, string> _map = new Dictionary<uint, string>()
+    {
+        {101, "RightPistolIdle"},
+        {201, "RightPistolAim"}
+    };
+    
+    private void Start()
+    {
+        _reader.onAimActivated += AimActivated;
+        _reader.onAimDeactivated += AimDeactivated;
+    }
+
+    [ContextMenu("TestWeaponChange")]
+    public void TestWeaponChange()
+    {
+        _weaponCode = _testWeaponCode;
+        OnCodeUpdate();
+    }
+
+    private void AimActivated()
+    {
+        _battleCode = 200;//TODO: constant
+        OnCodeUpdate();
+    }
+    
+    private void AimDeactivated()
+    {
+        _battleCode = 100;//TODO: constant
+        OnCodeUpdate();
+    }
+
+    private void OnCodeUpdate()
+    {
+        var currentCode = _battleCode + _weaponCode;
+        if (_weaponCode == 0)
+        {
+            _battleRig.weight = 0;
+            // disable battle rig
+            return;
+        }
+        
+        _battleRig.weight = 1;
+        //activate right(правильный) rig
+        Debug.Log(currentCode);
+        if (!_map.TryGetValue(currentCode, out var profileKey))
+        {
+            Debug.LogError($"Профиль с кодом {currentCode} не зарегистрирован");
+            return;
+        }
+
+        if (_orchestrator == null)
+        {
+            Debug.LogError("orchestrator не установлен");
+            return;
+        }
+
+        _orchestrator.ActivateRig(profileKey);
+    }
+
+    private void OnDestroy()
+    {
+        _reader.onAimActivated -= AimActivated;
+        _reader.onAimDeactivated -= AimDeactivated;
+    }
+}

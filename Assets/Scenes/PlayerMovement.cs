@@ -134,7 +134,7 @@ namespace Scenes
                 : 0f;
             previousCamYaw = camYawNow;
             hasPreviousCamYaw = true;
-            Debug.Log(cameraYawSpeed);
+            //Debug.Log(cameraYawSpeed);
             
             // 1. Режим
             CurrentMode = _reader._aimInputDetected ? MovementMode.Aiming : MovementMode.Normal;
@@ -164,12 +164,12 @@ namespace Scenes
             if (CurrentMode == MovementMode.Aiming)
             {
                 UpdateAiming(moveDirection);
-                FadeAimingLayer(1f);
+                //FadeAimingLayer(1f);
             }
             else
             {
                 UpdateNormal(moveDirection);
-                FadeAimingLayer(0f);
+                //FadeAimingLayer(0f);
             }
 
             // 4. Общее перемещение с плавным торможением
