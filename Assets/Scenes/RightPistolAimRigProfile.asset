@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RigProfile
   _key: RightPistolAim
   _helpObjectSettings:
-  - _objectName: HandHint
+  - _objectName: RightHandHint
     _localPosition: {x: 0.2, y: -0.1, z: 0.15}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: HandTarget
+  - _objectName: RightHandTarget
     _localPosition: {x: 0.2, y: 0, z: 0.56}
     _localEulerAngles: {x: 90, y: 0, z: 0}
   _constraintNames:
-  - RhandTrackerPosition
-  - RhandTrackerAim
+  - RHandTrackerPosition
+  - RHandTrackerAim
   - RHandTwoBoneIK

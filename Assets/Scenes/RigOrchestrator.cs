@@ -6,7 +6,6 @@ public class RigOrchestrator : MonoBehaviour
 {
     [SerializeField] private RigObjectsProvider _provider;
     [SerializeField] private RigProfile[] _profiles;
-    [SerializeField] private string _testProfileKey;
     
     private Dictionary<string, RigProfile> _profilesMap = new Dictionary<string, RigProfile>();
     private RigProfile _currentProfile;
@@ -20,12 +19,6 @@ public class RigOrchestrator : MonoBehaviour
                 Debug.LogError($"объект с именем {rigProfile.Key} уже зарегистрирован.");
             }
         }
-    }
-
-    [ContextMenu("ActivateTestProfile")]
-    public void ActivateTestProfile()
-    {
-        ActivateRig(_testProfileKey);
     }
 
     public void ActivateRig(string key)

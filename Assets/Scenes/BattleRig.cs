@@ -42,14 +42,20 @@ public class BattleRig : MonoBehaviour
     [SerializeField] private InputReader _reader;
     [SerializeField] private Rig _battleRig;
     [SerializeField] private uint _testWeaponCode;
+    [SerializeField] private uint _testHandsCode;
     
-    private uint _battleCode;// 100 idle, 200 aim
-    private uint _weaponCode;// 0 unarmed, 1 pistol etc.
-
+    private uint _battleCode = 100;// 100 idle, 200 aim
+    private uint _weaponCode = 0;// 0 unarmed, 1 pistol etc.
+    private uint _handsCode = 1000;// 1000 right arm, 2000 left arm, ?3000 both?
+    
     private static Dictionary<uint, string> _map = new Dictionary<uint, string>()
     {
-        {101, "RightPistolIdle"},
-        {201, "RightPistolAim"}
+        {1101, "RightPistolIdle"},
+        {1201, "RightPistolAim"},
+        {2101, "LeftPistolIdle"},
+        {2201, "LeftPistolAim"},
+        {3101, "BothPistolIdle"},
+        {3201, "BothPistolAim"}
     };
     
     private void Start()
@@ -64,7 +70,14 @@ public class BattleRig : MonoBehaviour
         _weaponCode = _testWeaponCode;
         OnCodeUpdate();
     }
-
+    
+    [ContextMenu("TestHandsChange")]
+    public void TestHandsChange()
+    {
+        _handsCode = _testHandsCode;
+        OnCodeUpdate();
+    }
+    
     private void AimActivated()
     {
         _battleCode = 200;//TODO: constant
@@ -79,7 +92,7 @@ public class BattleRig : MonoBehaviour
 
     private void OnCodeUpdate()
     {
-        var currentCode = _battleCode + _weaponCode;
+        var currentCode = _battleCode + _weaponCode + _handsCode;
         if (_weaponCode == 0)
         {
             _battleRig.weight = 0;
@@ -89,7 +102,7 @@ public class BattleRig : MonoBehaviour
         
         _battleRig.weight = 1;
         //activate right(правильный) rig
-        Debug.Log(currentCode);
+        //Debug.Log(currentCode);
         if (!_map.TryGetValue(currentCode, out var profileKey))
         {
             Debug.LogError($"Профиль с кодом {currentCode} не зарегистрирован");
