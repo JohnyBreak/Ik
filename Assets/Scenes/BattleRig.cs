@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Synty.AnimationBaseLocomotion.Samples.InputSystem;
 using UnityEngine;
@@ -41,13 +42,15 @@ public class BattleRig : MonoBehaviour
     [SerializeField] private RigOrchestrator _orchestrator;
     [SerializeField] private InputReader _reader;
     [SerializeField] private Rig _battleRig;
-    [SerializeField] private uint _testWeaponCode;
-    [SerializeField] private uint _testHandsCode;
+    [SerializeField, Min(0f)] private float _transitionDuration = 0.1f;
+    //[SerializeField] private uint _testWeaponCode;
+    //[SerializeField] private uint _testHandsCode;
     
     private uint _battleCode = 100;// 100 idle, 200 aim
     private uint _weaponCode = 0;// 0 unarmed, 1 pistol etc.
     private uint _handsCode = 1000;// 1000 right arm, 2000 left arm, ?3000 both?
-    
+    private Coroutine _coroutine;
+
     private static Dictionary<uint, string> _map = new Dictionary<uint, string>()
     {
         {1101, "RightPistolIdle"},
@@ -64,19 +67,42 @@ public class BattleRig : MonoBehaviour
         _reader.onAimDeactivated += AimDeactivated;
     }
 
-    [ContextMenu("TestWeaponChange")]
-    public void TestWeaponChange()
+    private void Update()
     {
-        _weaponCode = _testWeaponCode;
-        OnCodeUpdate();
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            _weaponCode = 0;
+            OnCodeUpdate();
+        }
+        
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            _weaponCode = 1;
+            _handsCode = 1000;
+            OnCodeUpdate();
+        }
+        
+        if (Input.GetKeyDown(KeyCode.Alpha3))
+        {
+            _weaponCode = 1;
+            _handsCode = 3000;
+            OnCodeUpdate();
+        }
     }
-    
-    [ContextMenu("TestHandsChange")]
-    public void TestHandsChange()
-    {
-        _handsCode = _testHandsCode;
-        OnCodeUpdate();
-    }
+
+    //[ContextMenu("TestWeaponChange")]
+    //public void TestWeaponChange()
+    //{
+    //    _weaponCode = _testWeaponCode;
+    //    OnCodeUpdate();
+    //}
+    //
+    //[ContextMenu("TestHandsChange")]
+    //public void TestHandsChange()
+    //{
+    //    _handsCode = _testHandsCode;
+    //    OnCodeUpdate();
+    //}
     
     private void AimActivated()
     {
@@ -95,12 +121,13 @@ public class BattleRig : MonoBehaviour
         var currentCode = _battleCode + _weaponCode + _handsCode;
         if (_weaponCode == 0)
         {
-            _battleRig.weight = 0;
+            LerpRig(0);
+            
             // disable battle rig
             return;
         }
         
-        _battleRig.weight = 1;
+        LerpRig(1);
         //activate right(правильный) rig
         //Debug.Log(currentCode);
         if (!_map.TryGetValue(currentCode, out var profileKey))
@@ -118,6 +145,39 @@ public class BattleRig : MonoBehaviour
         _orchestrator.ActivateRig(profileKey);
     }
 
+    private void LerpRig(float weight)
+    {
+        if (_coroutine != null)
+        {
+            StopCoroutine(_coroutine);
+            _coroutine = null;
+        }
+
+        StartCoroutine(LerpConstraintWeight(weight));
+    }
+
+    private IEnumerator LerpConstraintWeight(float targetWeight)
+    {
+        float startWeight = _battleRig.weight;
+
+        if (_transitionDuration <= 0f || Mathf.Approximately(startWeight, targetWeight))
+        {
+            _battleRig.weight = targetWeight;
+            yield break;
+        }
+
+        float elapsed = 0f;
+        while (elapsed < _transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / _transitionDuration);
+            _battleRig.weight = Mathf.Lerp(startWeight, targetWeight, t);
+            yield return null;
+        }
+
+        _battleRig.weight = targetWeight;
+    }
+    
     private void OnDestroy()
     {
         _reader.onAimActivated -= AimActivated;

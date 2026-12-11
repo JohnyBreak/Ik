@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
@@ -11,7 +12,8 @@ namespace Scenes
 
         private Dictionary<string, Transform> _objects = new Dictionary<string, Transform>();
         private Dictionary<string, IRigConstraint> _constraintsMap = new Dictionary<string, IRigConstraint>();
-        
+        public IReadOnlyDictionary<string, IRigConstraint> AllConstraints => _constraintsMap;
+        public IReadOnlyDictionary<string, Transform> AllObjects => _objects;
         private void Start()
         {
             foreach (var t in _helpObjects)
