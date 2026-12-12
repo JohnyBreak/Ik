@@ -58,7 +58,9 @@ public class BattleRig : MonoBehaviour
         {2101, "LeftPistolIdle"},
         {2201, "LeftPistolAim"},
         {3101, "BothPistolIdle"},
-        {3201, "BothPistolAim"}
+        {3201, "BothPistolAim"},
+        {3102, "ShotgunIdle"},
+        {3202, "ShotgunAim"}
     };
     
     private void Start()
@@ -84,7 +86,7 @@ public class BattleRig : MonoBehaviour
         
         if (Input.GetKeyDown(KeyCode.Alpha3))
         {
-            _weaponCode = 1;
+            _weaponCode = 2;
             _handsCode = 3000;
             OnCodeUpdate();
         }

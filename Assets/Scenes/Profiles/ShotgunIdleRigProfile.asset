@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ef33c0568901ef469c61a0b4470255b, type: 3}
+  m_Name: ShotgunIdleRigProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RigProfile
+  _key: ShotgunIdle
+  _helpObjectSettings:
+  - _objectName: RightHandHint
+    _localPosition: {x: 0.293, y: -0.351, z: 0.15}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: RightHandTarget
+    _localPosition: {x: 0.059, y: -0.30556107, z: 0.209}
+    _localEulerAngles: {x: 50.88919, y: 316.9264, z: 20.565258}
+  - _objectName: LeftHandTarget
+    _localPosition: {x: -0.2086, y: -0.1186, z: 0.3155}
+    _localEulerAngles: {x: 0, y: 180, z: 0}
+  - _objectName: LeftHandHint
+    _localPosition: {x: -0.451, y: -0.471, z: 0}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
+  _constraintNames:
+  - RHandTrackerPosition
+  - RHandTwoBoneIK
+  - LHandTrackerPosition
+  - LHandTwoBoneIK
