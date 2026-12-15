@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class Reloader : MonoBehaviour
 {
@@ -32,7 +33,7 @@ public class Reloader : MonoBehaviour
             return;
         }
 
-        if (Input.GetKeyDown(KeyCode.R))
+        if (Keyboard.current[Key.R].wasPressedThisFrame)
         {
             StartReload();
         }

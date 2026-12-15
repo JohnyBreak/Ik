@@ -135,7 +135,7 @@ namespace Scenes
             previousCamYaw = camYawNow;
             hasPreviousCamYaw = true;
             //Debug.Log(cameraYawSpeed);
-            
+
             // 1. Режим
             CurrentMode = _reader._aimInputDetected ? MovementMode.Aiming : MovementMode.Normal;
 
@@ -173,8 +173,14 @@ namespace Scenes
             }
 
             // 4. Общее перемещение с плавным торможением
-            if (currentSpeed > moveThreshold)
-                controller.Move(lastDirection * (currentSpeed * Time.deltaTime));
+            if (currentSpeed <= moveThreshold)
+            {
+                return;
+            }
+
+            var motion = lastDirection * (currentSpeed * Time.deltaTime);
+            //transform.position += motion;
+            controller.Move(motion);
         }
 
         // ─────────────────────────────────────────────
@@ -218,109 +224,110 @@ namespace Scenes
         // ─────────────────────────────────────────────
 
         void UpdateAiming(Vector3 moveDirection)
-{
-    bool hasMoveInput = moveDirection != Vector3.zero;
-
-    Vector3 camForward = GetCameraForwardOnPlane();
-    float camYaw = Mathf.Atan2(camForward.x, camForward.z) * Mathf.Rad2Deg;
-
-    float aimOffset   = hasMoveInput ? 0f : aimYawOffset;
-    float targetAngle = camYaw + aimOffset;
-
-    float currentAngle = transform.eulerAngles.y;
-    float deltaYaw     = Mathf.DeltaAngle(currentAngle, targetAngle);
-
-    // ─── 1. Движение: тело следует за камерой без оффсета ───
-    if (hasMoveInput)
-    {
-        if (isTurning)
         {
-            isTurning = false;
-            animator.SetBool("isTurning", false);
+            bool hasMoveInput = moveDirection != Vector3.zero;
+
+            Vector3 camForward = GetCameraForwardOnPlane();
+            float camYaw = Mathf.Atan2(camForward.x, camForward.z) * Mathf.Rad2Deg;
+
+            float aimOffset = hasMoveInput ? 0f : aimYawOffset;
+            float targetAngle = camYaw + aimOffset;
+
+            float currentAngle = transform.eulerAngles.y;
+            float deltaYaw = Mathf.DeltaAngle(currentAngle, targetAngle);
+
+            // ─── 1. Движение: тело следует за камерой без оффсета ───
+            if (hasMoveInput)
+            {
+                if (isTurning)
+                {
+                    isTurning = false;
+                    animator.SetBool("isTurning", false);
+                    animator.SetFloat("TurnAngle", 0f);
+                }
+
+                FadeTurnLayer(0f);
+
+                float angle = RotateBodyTowards(currentAngle, targetAngle);
+                transform.rotation = Quaternion.Euler(0f, angle, 0f);
+
+                currentSpeed = Mathf.Lerp(currentSpeed, aimWalkSpeed, Time.deltaTime / speedSmoothTime);
+                lastDirection = moveDirection;
+
+                Vector3 local = transform.InverseTransformDirection(moveDirection);
+                currentLocalInput = Vector2.Lerp(
+                    currentLocalInput,
+                    new Vector2(local.x, local.z),
+                    Time.deltaTime / speedSmoothTime);
+
+                animator.SetFloat("Speed", currentSpeed);
+                animator.SetFloat("InputX", currentLocalInput.x);
+                animator.SetFloat("InputY", currentLocalInput.y);
+                animator.SetBool("isAiming", true);
+                animator.SetBool("isTurning", false);
+                return;
+            }
+
+            // ─── 2. Гистерезис входа/выхода из Turn In Place ───
+            float absYaw = Mathf.Abs(deltaYaw);
+            if (!isTurning && absYaw > turnInPlaceEnter)
+                isTurning = true;
+            else if (isTurning && absYaw < turnInPlaceExit)
+                isTurning = false;
+
+            // ─── 3. Turn In Place: тело догоняет камеру ───
+            if (isTurning)
+            {
+                FadeTurnLayer(1f);
+
+                animator.SetFloat("TurnAngle", deltaYaw, 0.1f, Time.deltaTime);
+                animator.SetBool("isTurning", true);
+
+                // ← ИЗМЕНЕНО: скорость вращения зависит от скорости камеры.
+                // Быстрая камера — тело крутится с её скоростью (без отставания).
+                // Медленная — с темпом анимации turnInPlaceSpeed.
+                float rotSpeed;
+                if (cameraYawSpeed > fastRotationThreshold)
+                {
+                    rotSpeed = cameraYawSpeed;
+                    turnSmoothVelocity = 0f; // сброс, чтобы при выходе не было рывка
+                }
+                else
+                {
+                    rotSpeed = turnInPlaceSpeed;
+                }
+
+                float step = rotSpeed * Time.deltaTime;
+                float newAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, step);
+                transform.rotation = Quaternion.Euler(0f, newAngle, 0f);
+
+                currentSpeed = Mathf.Lerp(currentSpeed, 0f, Time.deltaTime / speedSmoothTime);
+                currentLocalInput = Vector2.Lerp(currentLocalInput, Vector2.zero, Time.deltaTime / speedSmoothTime);
+
+                animator.SetFloat("Speed", currentSpeed);
+                animator.SetFloat("InputX", currentLocalInput.x);
+                animator.SetFloat("InputY", currentLocalInput.y);
+                animator.SetBool("isAiming", true);
+                return;
+            }
+
+            // ─── 4. AimIdle: тело НЕ поворачивается ───
+            FadeTurnLayer(0f);
+
+            // ← КЛЮЧЕВОЕ: здесь больше НЕТ SmoothDampAngle / MoveTowardsAngle.
+            // transform.rotation остаётся неизменным, пока камера не уйдёт
+            // за turnInPlaceEnter. Внутри порога — мёртвая зона без реакции.
+
+            currentSpeed = Mathf.Lerp(currentSpeed, 0f, Time.deltaTime / speedSmoothTime);
+            currentLocalInput = Vector2.Lerp(currentLocalInput, Vector2.zero, Time.deltaTime / speedSmoothTime);
+
             animator.SetFloat("TurnAngle", 0f);
+            animator.SetBool("isTurning", false);
+            animator.SetFloat("Speed", currentSpeed);
+            animator.SetFloat("InputX", currentLocalInput.x);
+            animator.SetFloat("InputY", currentLocalInput.y);
+            animator.SetBool("isAiming", true);
         }
-        FadeTurnLayer(0f);
-
-        float angle = RotateBodyTowards(currentAngle, targetAngle);
-        transform.rotation = Quaternion.Euler(0f, angle, 0f);
-
-        currentSpeed  = Mathf.Lerp(currentSpeed, aimWalkSpeed, Time.deltaTime / speedSmoothTime);
-        lastDirection = moveDirection;
-
-        Vector3 local = transform.InverseTransformDirection(moveDirection);
-        currentLocalInput = Vector2.Lerp(
-            currentLocalInput,
-            new Vector2(local.x, local.z),
-            Time.deltaTime / speedSmoothTime);
-
-        animator.SetFloat("Speed",    currentSpeed);
-        animator.SetFloat("InputX",   currentLocalInput.x);
-        animator.SetFloat("InputY",   currentLocalInput.y);
-        animator.SetBool ("isAiming", true);
-        animator.SetBool ("isTurning", false);
-        return;
-    }
-
-    // ─── 2. Гистерезис входа/выхода из Turn In Place ───
-    float absYaw = Mathf.Abs(deltaYaw);
-    if (!isTurning && absYaw > turnInPlaceEnter)
-        isTurning = true;
-    else if (isTurning && absYaw < turnInPlaceExit)
-        isTurning = false;
-
-    // ─── 3. Turn In Place: тело догоняет камеру ───
-    if (isTurning)
-    {
-        FadeTurnLayer(1f);
-
-        animator.SetFloat("TurnAngle", deltaYaw, 0.1f, Time.deltaTime);
-        animator.SetBool ("isTurning", true);
-
-        // ← ИЗМЕНЕНО: скорость вращения зависит от скорости камеры.
-        // Быстрая камера — тело крутится с её скоростью (без отставания).
-        // Медленная — с темпом анимации turnInPlaceSpeed.
-        float rotSpeed;
-        if (cameraYawSpeed > fastRotationThreshold)
-        {
-            rotSpeed = cameraYawSpeed;
-            turnSmoothVelocity = 0f;   // сброс, чтобы при выходе не было рывка
-        }
-        else
-        {
-            rotSpeed = turnInPlaceSpeed;
-        }
-
-        float step     = rotSpeed * Time.deltaTime;
-        float newAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, step);
-        transform.rotation = Quaternion.Euler(0f, newAngle, 0f);
-
-        currentSpeed      = Mathf.Lerp(currentSpeed, 0f, Time.deltaTime / speedSmoothTime);
-        currentLocalInput = Vector2.Lerp(currentLocalInput, Vector2.zero, Time.deltaTime / speedSmoothTime);
-
-        animator.SetFloat("Speed",    currentSpeed);
-        animator.SetFloat("InputX",   currentLocalInput.x);
-        animator.SetFloat("InputY",   currentLocalInput.y);
-        animator.SetBool ("isAiming", true);
-        return;
-    }
-
-    // ─── 4. AimIdle: тело НЕ поворачивается ───
-    FadeTurnLayer(0f);
-
-    // ← КЛЮЧЕВОЕ: здесь больше НЕТ SmoothDampAngle / MoveTowardsAngle.
-    // transform.rotation остаётся неизменным, пока камера не уйдёт
-    // за turnInPlaceEnter. Внутри порога — мёртвая зона без реакции.
-
-    currentSpeed      = Mathf.Lerp(currentSpeed, 0f, Time.deltaTime / speedSmoothTime);
-    currentLocalInput = Vector2.Lerp(currentLocalInput, Vector2.zero, Time.deltaTime / speedSmoothTime);
-
-    animator.SetFloat("TurnAngle", 0f);
-    animator.SetBool ("isTurning", false);
-    animator.SetFloat("Speed",    currentSpeed);
-    animator.SetFloat("InputX",   currentLocalInput.x);
-    animator.SetFloat("InputY",   currentLocalInput.y);
-    animator.SetBool ("isAiming", true);
-}
 
         private void ResetTurning()
         {

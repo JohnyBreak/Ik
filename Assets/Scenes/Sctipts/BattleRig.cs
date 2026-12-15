@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Synty.AnimationBaseLocomotion.Samples.InputSystem;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
+using UnityEngine.InputSystem;
 
 public class BattleRig : MonoBehaviour
 {
@@ -71,20 +72,20 @@ public class BattleRig : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        if (Keyboard.current[Key.Digit1].wasPressedThisFrame)
         {
             _weaponCode = 0;
             OnCodeUpdate();
         }
         
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (Keyboard.current[Key.Digit2].wasPressedThisFrame)
         {
             _weaponCode = 1;
             _handsCode = 1000;
             OnCodeUpdate();
         }
         
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+        if (Keyboard.current[Key.Digit3].wasPressedThisFrame)
         {
             _weaponCode = 2;
             _handsCode = 3000;
