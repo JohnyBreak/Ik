@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
@@ -14,6 +13,7 @@ namespace Scenes
         private Dictionary<string, IRigConstraint> _constraintsMap = new Dictionary<string, IRigConstraint>();
         public IReadOnlyDictionary<string, IRigConstraint> AllConstraints => _constraintsMap;
         public IReadOnlyDictionary<string, Transform> AllObjects => _objects;
+        
         private void Start()
         {
             foreach (var t in _helpObjects)
@@ -43,7 +43,7 @@ namespace Scenes
         {
             if(!_objects.TryGetValue(key, out var innerObj))
             {
-                Debug.LogError($"объект с ключом {key} уже зарегистрирован.");
+                Debug.LogError($"объект с ключом {key} не зарегистрирован.");
                 obj = null;
                 return false;
             }
@@ -56,7 +56,7 @@ namespace Scenes
         {
             if(!_constraintsMap.TryGetValue(key, out var innerConstraint))
             {
-                Debug.LogError($"констрейнт с ключом {key} уже зарегистрирован.");
+                Debug.LogError($"констрейнт с ключом {key} не зарегистрирован.");
                 constraint = null;
                 return false;
             }

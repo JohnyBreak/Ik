@@ -28,7 +28,7 @@ public class RigOrchestrator : MonoBehaviour
         {
             if (!_profilesMap.TryAdd(rigProfile.Key, rigProfile))
             {
-                Debug.LogError($"объект с именем {rigProfile.Key} уже зарегистрирован.");
+                Debug.LogError($"объект с именем {rigProfile.Key} не зарегистрирован.");
             }
         }
     }

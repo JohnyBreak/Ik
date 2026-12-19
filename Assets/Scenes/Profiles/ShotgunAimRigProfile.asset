@@ -14,15 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RigProfile
   _key: ShotgunAim
   _helpObjectSettings:
-  - _objectName: RightHandHint
-    _localPosition: {x: 0.2, y: -0.1, z: 0.15}
+  - _objectName: LongWeaponPivot
+    _localPosition: {x: 0.05, y: 0.066, z: 0.3}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: RightHandTarget
-    _localPosition: {x: 0.2, y: 0, z: 0.56}
-    _localEulerAngles: {x: 90, y: 0, z: 0}
+  - _objectName: LWeaponGrip
+    _localPosition: {x: -0.016, y: -0.091, z: 0.264}
+    _localEulerAngles: {x: 25.708765, y: 332.35532, z: 314.15552}
+  - _objectName: RightWeaponHint
+    _localPosition: {x: 0.336, y: -0.136, z: -0.258}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: LeftWeaponHint
+    _localPosition: {x: -0.191, y: -0.547, z: 0.445}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
   _constraintNames:
-  - RHandTrackerPosition
-  - RHandTrackerAim
   - RHandTwoBoneIK
-  - LHandTrackerPosition
   - LHandTwoBoneIK
+  - LongWeaponAimPos
+  - LongWeaponAim
