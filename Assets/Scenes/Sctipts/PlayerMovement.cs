@@ -46,9 +46,12 @@ namespace Scenes
         [SerializeField] private float aimTurnSmoothTime = 0.20f;
         [SerializeField] private float moveThreshold = 0.01f;
 
-        [Header("Turn In Place")] [SerializeField]
-        private float turnInPlaceEnter = 50f; // вход в поворот по большому углу
-
+        [Header("Turn In Place")]
+        [SerializeField] private bool _useTurnAnimation;
+        [SerializeField] private bool _ignoreSmoothTurn;
+        [SerializeField] private bool _ignoreTurnTreshold;
+        
+        [SerializeField] private float turnInPlaceEnter = 50f; // вход в поворот по большому углу
         [SerializeField] private float turnInPlaceExit = 15f; // выход по малому (гистерезис)
         [SerializeField] private float turnInPlaceSpeed = 180f; // °/с — синхронизация с анимацией
         [SerializeField] private float turnLayerFadeSpeed = 6f; // скорость нарастания/гашения веса слоя
@@ -63,7 +66,7 @@ namespace Scenes
 
         [SerializeField] private bool _test;
         [SerializeField] private bool _isTestAiming;
-
+        
         // ─────────────────────────────────────────────
         // ПУБЛИЧНЫЕ СВОЙСТВА (для HUD, оружия, IK и т.п.)
         // ─────────────────────────────────────────────
@@ -97,6 +100,11 @@ namespace Scenes
         // ─────────────────────────────────────────────
         // START
         // ─────────────────────────────────────────────
+
+        public void SetAimOffset(float offset)
+        {
+            aimYawOffset = Mathf.Clamp(offset, -180, 180);
+        }
 
         void Start()
         {
@@ -230,7 +238,7 @@ namespace Scenes
             Vector3 camForward = GetCameraForwardOnPlane();
             float camYaw = Mathf.Atan2(camForward.x, camForward.z) * Mathf.Rad2Deg;
 
-            float aimOffset = hasMoveInput ? 0f : aimYawOffset;
+            float aimOffset = aimYawOffset;//hasMoveInput ? 0f : aimYawOffset;
             float targetAngle = camYaw + aimOffset;
 
             float currentAngle = transform.eulerAngles.y;
@@ -268,6 +276,7 @@ namespace Scenes
                 return;
             }
 
+
             // ─── 2. Гистерезис входа/выхода из Turn In Place ───
             float absYaw = Mathf.Abs(deltaYaw);
             if (!isTurning && absYaw > turnInPlaceEnter)
@@ -275,28 +284,45 @@ namespace Scenes
             else if (isTurning && absYaw < turnInPlaceExit)
                 isTurning = false;
 
+            if (_ignoreTurnTreshold)
+            {
+                isTurning = false;
+                float angle = RotateBodyTowards(currentAngle, targetAngle);
+                transform.rotation = Quaternion.Euler(0f, angle, 0f);
+            }
+
             // ─── 3. Turn In Place: тело догоняет камеру ───
             if (isTurning)
             {
                 FadeTurnLayer(1f);
-
-                animator.SetFloat("TurnAngle", deltaYaw, 0.1f, Time.deltaTime);
-                animator.SetBool("isTurning", true);
-
+                if (_useTurnAnimation)
+                {
+                    animator.SetFloat("TurnAngle", deltaYaw, 0.1f, Time.deltaTime);
+                    animator.SetBool("isTurning", true);
+                }
+                
                 // ← ИЗМЕНЕНО: скорость вращения зависит от скорости камеры.
                 // Быстрая камера — тело крутится с её скоростью (без отставания).
                 // Медленная — с темпом анимации turnInPlaceSpeed.
                 float rotSpeed;
-                if (cameraYawSpeed > fastRotationThreshold)
+                if (_useTurnAnimation)
                 {
-                    rotSpeed = cameraYawSpeed;
-                    turnSmoothVelocity = 0f; // сброс, чтобы при выходе не было рывка
+                    if (cameraYawSpeed > fastRotationThreshold)
+                    {
+                        rotSpeed = cameraYawSpeed;
+                        turnSmoothVelocity = 0f; // сброс, чтобы при выходе не было рывка
+                    }
+                    else
+                    {
+                        rotSpeed = turnInPlaceSpeed;
+                    }
                 }
                 else
                 {
-                    rotSpeed = turnInPlaceSpeed;
+                    rotSpeed = cameraYawSpeed;
+                    turnSmoothVelocity = 0f;
                 }
-
+                
                 float step = rotSpeed * Time.deltaTime;
                 float newAngle = Mathf.MoveTowardsAngle(currentAngle, targetAngle, step);
                 transform.rotation = Quaternion.Euler(0f, newAngle, 0f);
@@ -372,6 +398,11 @@ namespace Scenes
 // без отставания, при медленном — с плавным SmoothDampAngle.
         private float RotateBodyTowards(float currentAngle, float targetAngle)
         {
+            if (_ignoreSmoothTurn)
+            {
+                return targetAngle;
+            }
+
             if (cameraYawSpeed > fastRotationThreshold)
             {
                 // Сбрасываем накопленную скорость SmoothDamp, иначе при выходе

@@ -8,6 +8,7 @@ using UnityEngine.Animations.Rigging;
 [CreateAssetMenu(menuName = "Rigs/RigProfile", fileName = "RigProfile")]
 public class RigProfile : ScriptableObject
 {
+    [SerializeField] private float _aimYawOffset = 0;
     [SerializeField] private string _key;
     public/*[SerializeField] private*/ HelpObjectSettings[] _helpObjectSettings;
 
@@ -16,6 +17,7 @@ public class RigProfile : ScriptableObject
     //[SerializeField] private MonoBehaviour[] _constraints;
 
     public string Key => _key;
+    public float AimYawOffset => _aimYawOffset;
     
     public void Toggle(bool active)
     {

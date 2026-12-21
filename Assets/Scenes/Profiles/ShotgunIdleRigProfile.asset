@@ -12,22 +12,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ef33c0568901ef469c61a0b4470255b, type: 3}
   m_Name: ShotgunIdleRigProfile
   m_EditorClassIdentifier: Assembly-CSharp::RigProfile
+  _aimYawOffset: 0
   _key: ShotgunIdle
   _helpObjectSettings:
   - _objectName: LongWeaponPivot
     _localPosition: {x: -0.146, y: 0.301, z: -0.22}
     _localEulerAngles: {x: 54.067684, y: 299.0217, z: 205.89517}
   - _objectName: RWeaponGrip
-    _localPosition: {x: 0.013, y: 0.003, z: -0.092}
-    _localEulerAngles: {x: 65.672134, y: 210.8985, z: 205.34633}
+    _localPosition: {x: -0.035, y: 0.302, z: -0.243}
+    _localEulerAngles: {x: 292.72354, y: 196.11792, z: 257.31973}
   - _objectName: LWeaponGrip
-    _localPosition: {x: -0.058, y: -0.114, z: 0.353}
-    _localEulerAngles: {x: 359.33267, y: 346.25064, z: 323.67426}
+    _localPosition: {x: -0.4251, y: 0.0395, z: -0.0292}
+    _localEulerAngles: {x: 51.048286, y: 303.2106, z: 165.29631}
   - _objectName: RightWeaponHint
-    _localPosition: {x: -0.132, y: 0.429, z: -0.162}
+    _localPosition: {x: 0.265, y: 0.438, z: -0.195}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   - _objectName: LeftWeaponHint
-    _localPosition: {x: -0.107, y: -0.519, z: 0.322}
+    _localPosition: {x: -0.574, y: 0.308, z: 0.104}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   _constraintNames:
   - WeaponPos

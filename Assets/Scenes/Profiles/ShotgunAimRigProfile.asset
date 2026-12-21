@@ -12,22 +12,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ef33c0568901ef469c61a0b4470255b, type: 3}
   m_Name: ShotgunAimRigProfile
   m_EditorClassIdentifier: Assembly-CSharp::RigProfile
+  _aimYawOffset: 30
   _key: ShotgunAim
   _helpObjectSettings:
   - _objectName: LongWeaponPivot
     _localPosition: {x: 0.05, y: 0.066, z: 0.3}
     _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: RWeaponGrip
+    _localPosition: {x: 0.08, y: 0.089, z: 0.204}
+    _localEulerAngles: {x: 62.549454, y: 164.88626, z: 169.69553}
   - _objectName: LWeaponGrip
-    _localPosition: {x: -0.016, y: -0.091, z: 0.264}
-    _localEulerAngles: {x: 25.708765, y: 332.35532, z: 314.15552}
+    _localPosition: {x: -0.047, y: 0.015, z: 0.579}
+    _localEulerAngles: {x: 10.149268, y: 340.5768, z: 276.0398}
   - _objectName: RightWeaponHint
-    _localPosition: {x: 0.336, y: -0.136, z: -0.258}
+    _localPosition: {x: 0.243, y: -0.193, z: 0.198}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   - _objectName: LeftWeaponHint
-    _localPosition: {x: -0.191, y: -0.547, z: 0.445}
+    _localPosition: {x: -0.272, y: -0.372, z: 0.228}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   _constraintNames:
   - RHandTwoBoneIK
   - LHandTwoBoneIK
-  - LongWeaponAimPos
-  - LongWeaponAim
+  - WeaponHolderAimPos
+  - WeaponHolderAim

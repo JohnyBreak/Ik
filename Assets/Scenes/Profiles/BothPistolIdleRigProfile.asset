@@ -12,22 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ef33c0568901ef469c61a0b4470255b, type: 3}
   m_Name: BothPistolIdleRigProfile
   m_EditorClassIdentifier: Assembly-CSharp::RigProfile
+  _aimYawOffset: 0
   _key: BothPistolIdle
   _helpObjectSettings:
-  - _objectName: RightHandHint
-    _localPosition: {x: 0.2, y: -0.1, z: 0.15}
+  - _objectName: RWeaponGrip
+    _localPosition: {x: -0.008, y: -0.115, z: -0.263}
+    _localEulerAngles: {x: -180, y: 0, z: 0}
+  - _objectName: LWeaponGrip
+    _localPosition: {x: -0.35, y: -0.114, z: -0.037}
+    _localEulerAngles: {x: 359.45984, y: 60.578835, z: 177.21216}
+  - _objectName: RightWeaponHint
+    _localPosition: {x: 0.207, y: 0.37, z: -0.182}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: RightHandTarget
-    _localPosition: {x: 0.2, y: 0.183, z: 0.27}
-    _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: LeftHandTarget
-    _localPosition: {x: -0.2, y: 0.183, z: 0.27}
-    _localEulerAngles: {x: 0, y: 180, z: 0}
-  - _objectName: LeftHandHint
-    _localPosition: {x: -0.2, y: -0.1, z: 0.15}
+  - _objectName: LeftWeaponHint
+    _localPosition: {x: -0.471, y: 0.374, z: -0.011}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   _constraintNames:
-  - RHandTrackerPosition
+  - WeaponPos
   - RHandTwoBoneIK
-  - LHandTrackerPosition
   - LHandTwoBoneIK

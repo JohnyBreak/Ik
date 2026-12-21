@@ -6,6 +6,7 @@ using UnityEngine.Animations.Rigging;
 
 public class RigOrchestrator : MonoBehaviour
 {
+    [SerializeField] private PlayerMovement _playerMovement;
     [SerializeField] private RigObjectsProvider _provider;
     [SerializeField] private RigProfile[] _profiles;
 
@@ -108,6 +109,24 @@ public class RigOrchestrator : MonoBehaviour
 
         _currentProfile = profile;
         ToggleRig(key, true);
+        SetAimOffset(key);
+    }
+
+    private void SetAimOffset(string key)
+    {
+        if (_playerMovement == null)
+        {
+            Debug.LogError("playerMovement == null");
+            return;     
+        }
+
+        if (!_profilesMap.TryGetValue(key, out var profile))
+        {
+            Debug.LogError($"Профиль с ключом {key} не зарегистрирован.");
+            return;
+        }
+        
+        _playerMovement?.SetAimOffset(profile.AimYawOffset);
     }
 
     public void DeactivateReloadRig()
