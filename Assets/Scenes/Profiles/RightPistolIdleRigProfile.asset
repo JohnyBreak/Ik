@@ -15,12 +15,15 @@ MonoBehaviour:
   _aimYawOffset: 0
   _key: RightPistolIdle
   _helpObjectSettings:
-  - _objectName: RWeaponGrip
+  - _objectName: RightWeaponGrip
     _localPosition: {x: -0.008, y: -0.115, z: -0.263}
     _localEulerAngles: {x: -180, y: 0, z: 0}
   - _objectName: RightWeaponHint
     _localPosition: {x: 0.207, y: 0.37, z: -0.182}
     _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: RightWeaponPivot
+    _localPosition: {x: -0.023, y: 0.1, z: -0.022}
+    _localEulerAngles: {x: 271.5247, y: 321.31522, z: 38.622627}
   _constraintNames:
-  - WeaponPos
-  - RHandTwoBoneIK
+  - RightWeaponPos
+  - RightHandTwoBoneIK

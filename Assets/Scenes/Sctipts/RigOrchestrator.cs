@@ -192,6 +192,9 @@ public class RigOrchestrator : MonoBehaviour
 
     private void StartConstraintTransition(string name, IRigConstraint constraint, float targetWeight)
     {
+        constraint.weight = targetWeight;
+        return;
+        
         if (_constraintTransitions.TryGetValue(name, out var existing) && existing != null)
         {
             StopCoroutine(existing);

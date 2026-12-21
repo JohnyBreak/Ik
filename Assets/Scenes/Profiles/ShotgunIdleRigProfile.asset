@@ -18,19 +18,19 @@ MonoBehaviour:
   - _objectName: LongWeaponPivot
     _localPosition: {x: -0.146, y: 0.301, z: -0.22}
     _localEulerAngles: {x: 54.067684, y: 299.0217, z: 205.89517}
-  - _objectName: RWeaponGrip
+  - _objectName: LongRWeaponGrip
     _localPosition: {x: -0.035, y: 0.302, z: -0.243}
     _localEulerAngles: {x: 292.72354, y: 196.11792, z: 257.31973}
-  - _objectName: LWeaponGrip
+  - _objectName: LongLWeaponGrip
     _localPosition: {x: -0.4251, y: 0.0395, z: -0.0292}
     _localEulerAngles: {x: 51.048286, y: 303.2106, z: 165.29631}
-  - _objectName: RightWeaponHint
+  - _objectName: LongRightWeaponHint
     _localPosition: {x: 0.265, y: 0.438, z: -0.195}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: LeftWeaponHint
+  - _objectName: LongLeftWeaponHint
     _localPosition: {x: -0.574, y: 0.308, z: 0.104}
     _localEulerAngles: {x: 0, y: 0, z: 0}
   _constraintNames:
-  - WeaponPos
-  - RHandTwoBoneIK
-  - LHandTwoBoneIK
+  - LongWeaponPos
+  - LongRHandTwoBoneIK
+  - LongLHandTwoBoneIK

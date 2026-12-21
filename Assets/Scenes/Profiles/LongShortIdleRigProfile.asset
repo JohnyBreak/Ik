@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ef33c0568901ef469c61a0b4470255b, type: 3}
+  m_Name: LongShortIdleRigProfile
+  m_EditorClassIdentifier: Assembly-CSharp::RigProfile
+  _aimYawOffset: 0
+  _key: LongShortIdle
+  _helpObjectSettings:
+  - _objectName: RWeaponGrip
+    _localPosition: {x: -0.008, y: -0.115, z: -0.263}
+    _localEulerAngles: {x: -180, y: 0, z: 0}
+  - _objectName: LWeaponGrip
+    _localPosition: {x: -0.433, y: 0.368, z: 0.043}
+    _localEulerAngles: {x: 59.183514, y: 152.11693, z: 298.54004}
+  - _objectName: RightWeaponHint
+    _localPosition: {x: 0.207, y: 0.37, z: -0.182}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: LeftWeaponHint
+    _localPosition: {x: -0.256, y: 0.469, z: 0.46}
+    _localEulerAngles: {x: 0, y: 0, z: 0}
+  _constraintNames:
+  - WeaponPos
+  - RHandTwoBoneIK
+  - LHandTwoBoneIK

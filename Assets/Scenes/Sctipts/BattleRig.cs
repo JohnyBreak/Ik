@@ -56,10 +56,13 @@ public class BattleRig : MonoBehaviour
     {
         {1101, "RightPistolIdle"},
         {1201, "RightPistolAim"},
+        {2101, "LongShortIdle"},
+        {2201, "LongShortAim"},
         {3101, "BothPistolIdle"},
         {3201, "BothPistolAim"},
         {3102, "ShotgunIdle"},
         {3202, "ShotgunAim"}
+        
     };
     
     private void Start()
@@ -89,10 +92,18 @@ public class BattleRig : MonoBehaviour
             _handsCode = 3000;
             OnCodeUpdate();
         }
+        
         if (Keyboard.current[Key.Digit4].wasPressedThisFrame)
         {
             _weaponCode = 1;
             _handsCode = 3000;
+            OnCodeUpdate();
+        }
+        
+        if (Keyboard.current[Key.Digit5].wasPressedThisFrame)
+        {
+            _weaponCode = 1;
+            _handsCode = 2000;
             OnCodeUpdate();
         }
     }
