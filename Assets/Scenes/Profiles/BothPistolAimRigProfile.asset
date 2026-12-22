@@ -15,20 +15,28 @@ MonoBehaviour:
   _aimYawOffset: -10
   _key: BothPistolAim
   _helpObjectSettings:
-  - _objectName: RWeaponGrip
+  - _objectName: BothRightWeaponGrip
     _localPosition: {x: 0.2, y: 0, z: 0.53}
     _localEulerAngles: {x: 90, y: 0, z: 0}
-  - _objectName: RightWeaponHint
+  - _objectName: BothRightWeaponHint
     _localPosition: {x: 0.2, y: -0.2, z: 0.15}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: LWeaponGrip
-    _localPosition: {x: -0.3, y: 0, z: 0.53}
+  - _objectName: BothLeftWeaponGrip
+    _localPosition: {x: -0.184, y: 0, z: 0.526}
     _localEulerAngles: {x: -90, y: 180, z: 0}
-  - _objectName: LeftWeaponHint
+  - _objectName: BothLeftWeaponHint
     _localPosition: {x: -0.3, y: -0.2, z: 0.15}
     _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: BothRightWeaponPivot
+    _localPosition: {x: -0.023, y: 0.1, z: -0.022}
+    _localEulerAngles: {x: 271.5247, y: 321.31522, z: 38.622627}
+  - _objectName: BothLeftWeaponPivot
+    _localPosition: {x: -0.023, y: 0.1, z: 0.022}
+    _localEulerAngles: {x: 271.5238, y: 322.65524, z: 227.69278}
   _constraintNames:
-  - WeaponHolderAimPos
-  - WeaponHolderAim
-  - RHandTwoBoneIK
-  - LHandTwoBoneIK
+  - BothRightWeaponHolderAimPos
+  - BothRightWeaponHolderAim
+  - BothRightHandTwoBoneIK
+  - BothLeftHandTwoBoneIK
+  - BothLeftWeaponHolderAimPos
+  - BothLeftWeaponHolderAim

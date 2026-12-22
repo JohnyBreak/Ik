@@ -15,19 +15,26 @@ MonoBehaviour:
   _aimYawOffset: 0
   _key: BothPistolIdle
   _helpObjectSettings:
-  - _objectName: RWeaponGrip
+  - _objectName: BothRightWeaponGrip
     _localPosition: {x: -0.008, y: -0.115, z: -0.263}
     _localEulerAngles: {x: -180, y: 0, z: 0}
-  - _objectName: LWeaponGrip
-    _localPosition: {x: -0.35, y: -0.114, z: -0.037}
-    _localEulerAngles: {x: 359.45984, y: 60.578835, z: 177.21216}
-  - _objectName: RightWeaponHint
-    _localPosition: {x: 0.207, y: 0.37, z: -0.182}
+  - _objectName: BothLeftWeaponGrip
+    _localPosition: {x: 0.129, y: 0.054, z: 0.249}
+    _localEulerAngles: {x: 0, y: 180, z: 90}
+  - _objectName: BothRightWeaponHint
+    _localPosition: {x: 0.023, y: 0.321, z: -0.275}
     _localEulerAngles: {x: 0, y: 0, z: 0}
-  - _objectName: LeftWeaponHint
-    _localPosition: {x: -0.471, y: 0.374, z: -0.011}
+  - _objectName: BothLeftWeaponHint
+    _localPosition: {x: -0.296, y: 0.083, z: 0.325}
     _localEulerAngles: {x: 0, y: 0, z: 0}
+  - _objectName: BothRightWeaponPivot
+    _localPosition: {x: -0.023, y: 0.1, z: -0.022}
+    _localEulerAngles: {x: 271.5247, y: 321.31522, z: 38.622627}
+  - _objectName: BothLeftWeaponPivot
+    _localPosition: {x: -0.023, y: 0.1, z: 0.022}
+    _localEulerAngles: {x: 280.96918, y: 322.65503, z: 227.69313}
   _constraintNames:
-  - WeaponPos
-  - RHandTwoBoneIK
-  - LHandTwoBoneIK
+  - BothRightWeaponPos
+  - BothLeftWeaponPos
+  - BothRightHandTwoBoneIK
+  - BothLeftHandTwoBoneIK
