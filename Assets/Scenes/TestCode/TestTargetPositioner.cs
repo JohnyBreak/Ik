@@ -14,6 +14,7 @@ public class TestTargetPositioner : MonoBehaviour
    [SerializeField] private Vector3 _handHintLocalOffset;
    [SerializeField] private LayerMask _wallMask;
    [SerializeField, Min(0)] private float _wallCheckDistanceAddition;
+   
    private void OnDrawGizmos()
    {
       if (!_gizmo)
@@ -26,32 +27,39 @@ public class TestTargetPositioner : MonoBehaviour
          return;
       }
 
-      var origin = _fromAimPoint.position;
-      var direction = _headTarget.position - _fromAimPoint.position;
+      var worldOrigin    = _fromAimPoint.position;
+      var worldDirection = (_headTarget.position - worldOrigin).normalized;
 
-      var targetPos = origin + direction.normalized * _handTargetMaxDistance;
-      Gizmos.DrawLine(origin, targetPos);
+      var localOrigin    = transform.InverseTransformPoint(worldOrigin);
+      var localDirection = transform.InverseTransformDirection(worldDirection);
+
+      var targetPos = localOrigin + localDirection * _handTargetMaxDistance;
       
+      var worldTargetPos = worldOrigin + worldDirection * _handTargetMaxDistance;
+      Gizmos.DrawLine(worldOrigin, worldTargetPos);
+
       if (_handTarget != null)
       {
-         targetPos += _handTargetLocalOffset;
-         _handTarget.position = targetPos;
-         _handTarget.forward = direction;
-      }
-      
-      if (_handHint != null)
-      {
-         var hintPos = origin + direction.normalized * _handTargetMaxDistance * _handHintPlacement;
-         hintPos += _handHintLocalOffset;
-         _handHint.position = hintPos;
+         _handTarget.localPosition = targetPos;
+         _handTarget.forward = worldDirection;
+         _handTarget.position += _handTarget.rotation * _handTargetLocalOffset;
       }
 
-      direction = _handTarget.position - origin;
-      if(!Physics.BoxCast(origin, new Vector3(0.05f, 0.05f, 0.05f), direction, out var raycastHit, Quaternion.identity, _handTargetMaxDistance + _wallCheckDistanceAddition, _wallMask))
+      if (_handHint != null)
+      {
+         var hintPos = localOrigin + localDirection * _handTargetMaxDistance * _handHintPlacement;
+         _handHint.localPosition = hintPos;
+         _handHint.forward = worldDirection;
+
+         _handHint.position += _handHint.rotation * _handHintLocalOffset;
+      }
+
+      var castDirection = _handTarget.position - worldOrigin;
+      if (!Physics.BoxCast(worldOrigin, new Vector3(0.05f, 0.05f, 0.05f), castDirection.normalized, out var raycastHit, Quaternion.identity, _handTargetMaxDistance + _wallCheckDistanceAddition, _wallMask))
       {
          return;
       }
-      
+
       Gizmos.DrawWireCube(raycastHit.point, new Vector3(0.1f, 0.1f, 0.1f));
    }
 }
