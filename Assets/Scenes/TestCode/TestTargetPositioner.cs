@@ -14,6 +14,7 @@ public class TestTargetPositioner : MonoBehaviour
    [SerializeField] private Vector3 _handHintLocalOffset;
    [SerializeField] private LayerMask _wallMask;
    [SerializeField, Min(0)] private float _wallCheckDistanceAddition;
+   [SerializeField] private SharedOffset _sharedOffset;
    
    private void OnDrawGizmos()
    {
@@ -42,7 +43,14 @@ public class TestTargetPositioner : MonoBehaviour
       {
          _handTarget.localPosition = targetPos;
          _handTarget.forward = worldDirection;
-         _handTarget.position += _handTarget.rotation * _handTargetLocalOffset;
+         
+         var offset = _handTargetLocalOffset;
+         if (_sharedOffset != null)
+         {
+            offset += _sharedOffset.Offset;
+         }
+
+         _handTarget.position += _handTarget.rotation * offset;
       }
 
       if (_handHint != null)
