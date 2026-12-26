@@ -7,6 +7,8 @@ public class TestTargetPositioner : MonoBehaviour
    
    [SerializeField] private Transform _fromAimPoint;
    [SerializeField] private Transform _headTarget;
+   //[SerializeField] private Transform _weaponTarget;
+   
    [SerializeField] private bool _gizmo;
    [SerializeField] private float _handTargetMaxDistance = 1;
    [SerializeField, Range(0,1)] private float _handHintPlacement = 1;
@@ -42,8 +44,17 @@ public class TestTargetPositioner : MonoBehaviour
       if (_handTarget != null)
       {
          _handTarget.localPosition = targetPos;
-         _handTarget.forward = worldDirection;
          
+         //if (_useWeaponTargetRotation && _weaponTarget != null)
+         //{
+         //   _handTarget.localEulerAngles = _weaponTarget.localEulerAngles;
+         //}
+//
+         //if (!_useWeaponTargetRotation)
+         //{
+            _handTarget.forward = worldDirection;
+         //}
+
          var offset = _handTargetLocalOffset;
          if (_sharedOffset != null)
          {
