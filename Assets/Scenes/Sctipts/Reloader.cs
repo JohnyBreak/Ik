@@ -6,7 +6,7 @@ public class Reloader : MonoBehaviour
 {
     [SerializeField] private AnimationClip _testClip;
     [SerializeField] private Animator _animator;
-    [SerializeField] private RigOrchestrator _orchestrator;
+    //[SerializeField] private RigOrchestrator _orchestrator;
     
     private bool _busy;
     private int _layerIndex;
@@ -64,7 +64,7 @@ public class Reloader : MonoBehaviour
         }
         _busy = true;
 
-        _orchestrator.SaveState();
+        //_orchestrator.SaveState();
         
         AnimatorStateInfo[] layerInfo = new AnimatorStateInfo[_animator.layerCount];
         for (int i = 0; i < _animator.layerCount; i++)
@@ -105,13 +105,13 @@ public class Reloader : MonoBehaviour
         _animator.SetLayerWeight(_layerIndex, 1f);
 
         _animator.Play(_reloadStateName, _layerIndex, 0f);
-        _orchestrator.StartReloadRigTransition(1);
+        //_orchestrator.StartReloadRigTransition(1);
     }
     
     public void StopReload()
     {
         _animator.SetLayerWeight(_layerIndex, 0);
         _busy = false;
-        _orchestrator.StartReloadRigTransition(0);
+        //_orchestrator.StartReloadRigTransition(0);
     }
 }
