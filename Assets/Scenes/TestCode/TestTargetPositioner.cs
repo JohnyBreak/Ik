@@ -17,10 +17,12 @@ public class TestTargetPositioner : MonoBehaviour
    [SerializeField] private LayerMask _wallMask;
    [SerializeField, Min(0)] private float _wallCheckDistanceAddition;
    [SerializeField] private SharedOffset _sharedOffset;
+
+   public bool Active;
    
-   private void OnDrawGizmos()
+   private void Update()
    {
-      if (!_gizmo)
+      if (!Active)
       {
          return;
       }
@@ -38,8 +40,8 @@ public class TestTargetPositioner : MonoBehaviour
 
       var targetPos = localOrigin + localDirection * _handTargetMaxDistance;
       
-      var worldTargetPos = worldOrigin + worldDirection * _handTargetMaxDistance;
-      Gizmos.DrawLine(worldOrigin, worldTargetPos);
+      //var worldTargetPos = worldOrigin + worldDirection * _handTargetMaxDistance;
+      //Gizmos.DrawLine(worldOrigin, worldTargetPos);
 
       if (_handTarget != null)
       {
@@ -79,6 +81,6 @@ public class TestTargetPositioner : MonoBehaviour
          return;
       }
 
-      Gizmos.DrawWireCube(raycastHit.point, new Vector3(0.1f, 0.1f, 0.1f));
+      //Gizmos.DrawWireCube(raycastHit.point, new Vector3(0.1f, 0.1f, 0.1f));
    }
 }
