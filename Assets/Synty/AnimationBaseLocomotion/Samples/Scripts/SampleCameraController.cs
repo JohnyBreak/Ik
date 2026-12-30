@@ -13,7 +13,7 @@ namespace Synty.AnimationBaseLocomotion.Samples
     public class SampleCameraController : MonoBehaviour
     {
         private const int _LAG_DELTA_TIME_ADJUSTMENT = 20;
-
+        public bool IsCrouching;
         [Tooltip("The character game object")]
         [SerializeField]
         private GameObject _syntyCharacter;
@@ -39,6 +39,8 @@ namespace Synty.AnimationBaseLocomotion.Samples
         [SerializeField]
         private float _cameraAimDistance = 5f;
         [SerializeField]
+        private float _cameraCrouchAimDistance = 5f;
+        [SerializeField]
         private float _cameraHeightOffset;
         [SerializeField]
         private float _cameraHorizontalOffset;
@@ -46,6 +48,11 @@ namespace Synty.AnimationBaseLocomotion.Samples
         private float _cameraAimHeightOffset;
         [SerializeField]
         private float _cameraAimHorizontalOffset;
+        [SerializeField]
+        private float _cameraCrouchAimHeightOffset;
+        [SerializeField]
+        private float _cameraCrouchAimHorizontalOffset;
+        
         [SerializeField]
         private float _cameraTiltOffset;
         [SerializeField]
@@ -57,7 +64,6 @@ namespace Synty.AnimationBaseLocomotion.Samples
         private float _cameraInversion;
 
         [SerializeField] private bool _test;
-        [SerializeField] private bool _isTestAiming;
 
         // --- НОВОЕ: скорость плавного перехода при смене режима прицеливания ---
         [Tooltip("Скорость сглаживания перехода между обычным режимом и прицеливанием")]
@@ -162,11 +168,11 @@ namespace Synty.AnimationBaseLocomotion.Samples
 
             var distance = _inputReader._aimInputDetected ? _cameraAimDistance : _cameraDistance;
 
-            if (_test)
+            if (IsCrouching && _inputReader._aimInputDetected)
             {
-                horizontalOffset = _cameraAimHorizontalOffset;
-                heightOffset = _cameraAimHeightOffset;
-                distance = _cameraAimDistance;
+                horizontalOffset = _cameraCrouchAimHorizontalOffset;
+                heightOffset = _cameraCrouchAimHeightOffset;
+                distance = _cameraCrouchAimDistance;
             }
 
             // --- НОВОЕ: плавное сглаживание перехода (не зависит от FPS) ---

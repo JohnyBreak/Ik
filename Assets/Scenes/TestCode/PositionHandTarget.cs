@@ -4,14 +4,15 @@ public class PositionHandTarget : MonoBehaviour
 {
     [SerializeField] private Transform _handTarget;
     [SerializeField] private Transform _weaponTarget;
-    [SerializeField] private bool _gizmo;
+    public bool Active;
     
     private void OnDrawGizmos()
     {
-        if (!_gizmo)
+        if (!Active)
         {
             return;
         }
+        
         if ( _weaponTarget != null)
         {
            _handTarget.position = _weaponTarget.position;
